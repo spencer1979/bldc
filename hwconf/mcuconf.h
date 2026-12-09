@@ -84,6 +84,11 @@
 		#if !defined(STM32_HSECLK)
 			#define STM32_HSECLK				25000000U
 		#endif
+	#elif defined(HW_USE_12MHZ_EXT_CLOCK)
+		#define STM32_PLLM_VALUE				12
+		#if !defined(STM32_HSECLK)
+			#define STM32_HSECLK				12000000U
+		#endif
 	#else
 		#define STM32_PLLM_VALUE				8
 		#if !defined(STM32_HSECLK)

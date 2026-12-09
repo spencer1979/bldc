@@ -113,7 +113,14 @@ include hwconf/hwconf.mk
 include applications/applications.mk
 include libcanard/canard.mk
 include imu/imu.mk
+# USE_BLACKMAGIC=0: omit Black Magic probe sources (pair with HAS_BLACKMAGIC 0 in hw header)
+USE_BLACKMAGIC ?= 1
+ifeq ($(USE_BLACKMAGIC),1)
 include blackmagic/blackmagic.mk
+else
+BLACKMAGICSRC =
+BLACKMAGICINC =
+endif
 include encoder/encoder.mk
 
 ifeq ($(USE_LISPBM),1)
