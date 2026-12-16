@@ -143,6 +143,13 @@ void app_uartcomm_start(UART_PORT port_number) {
 		return;
 	}
 
+	// External IMUs use the COMM header bus; do not start UART on those pins.
+	IMU_TYPE imu_type = app_get_configuration()->imu_conf.type;
+	if (port_number == UART_PORT_COMM_HEADER &&
+			imu_type != IMU_TYPE_OFF && imu_type != IMU_TYPE_INTERNAL) {
+		return;
+	}
+
 	packet_init(write_functions[port_number], process_functions[port_number], &packet_state[port_number]);
 
 	if (!thread_is_running) {

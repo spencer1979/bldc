@@ -7,12 +7,15 @@ USE_LISPBM ?= 1
 
 # Compiler options here.
 ifeq ($(USE_OPT),)
-  USE_OPT = -O2 -ggdb -fomit-frame-pointer -falign-functions=16 -std=gnu99 -D_GNU_SOURCE
+  USE_OPT = -O2 -fno-math-errno -ggdb -fomit-frame-pointer -falign-functions=16 -std=gnu99 -D_GNU_SOURCE
   USE_OPT += -DBOARD_OTG_NOVBUSSENS $(build_args)
   USE_OPT += -DLBM_USE_DYN_FUNS -DLBM_USE_DYN_MACROS -DLBM_USE_DYN_LOOPS -DLBM_USE_TIME_QUOTA
   USE_OPT += -DLBM_USE_ERROR_LINENO -DLBM_USE_MACRO_REST_ARGS
 #  USE_OPT += -DUSE_GC_PTR_REV
   USE_OPT += -fsingle-precision-constant -Wdouble-promotion -specs=nosys.specs
+  # The default "stc" block reordering scatters hot code paths, causing costly
+  # flash fetches, measurably slowing down the FOC interrupt.
+  USE_OPT += -freorder-blocks-algorithm=simple
 endif
 
 # C specific options here (added to USE_OPT).
@@ -110,7 +113,14 @@ include hwconf/hwconf.mk
 include applications/applications.mk
 include libcanard/canard.mk
 include imu/imu.mk
+# USE_BLACKMAGIC=0: omit Black Magic probe sources (pair with HAS_BLACKMAGIC 0 in hw header)
+USE_BLACKMAGIC ?= 1
+ifeq ($(USE_BLACKMAGIC),1)
 include blackmagic/blackmagic.mk
+else
+BLACKMAGICSRC =
+BLACKMAGICINC =
+endif
 include encoder/encoder.mk
 
 ifeq ($(USE_LISPBM),1)

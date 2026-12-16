@@ -53,6 +53,7 @@
 #include "crc.h"
 #include "qmlui.h"
 #include "confgenerator.h"
+#include "irq_handlers.h"
 
 #if HAS_BLACKMAGIC
 #include "bm_if.h"
@@ -317,6 +318,8 @@ int main(void) {
 	LED_RED_OFF();
 	LED_GREEN_OFF();
 
+	irq_handlers_init();
+
 	conf_general_init();
 
 	if (flash_helper_verify_flash_memory() == FAULT_CODE_FLASH_CORRUPTION)	{
@@ -395,8 +398,6 @@ int main(void) {
 #endif
 
 	shutdown_init();
-
-	imu_reset_orientation();
 
 	chThdSleepMilliseconds(500);
 	m_init_done = true;

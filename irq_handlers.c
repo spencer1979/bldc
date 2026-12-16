@@ -26,6 +26,8 @@
 #include "hw.h"
 #include "encoder/encoder.h"
 #include "main.h"
+#include "irq_handlers.h"
+#include "imu/drdy.h"
 
 CH_IRQ_HANDLER(ADC1_2_3_IRQHandler) {
 	CH_IRQ_PROLOGUE();
@@ -34,13 +36,29 @@ CH_IRQ_HANDLER(ADC1_2_3_IRQHandler) {
 	CH_IRQ_EPILOGUE();
 }
 
-CH_IRQ_HANDLER(HW_ENC_EXTI_ISR_VEC) {
+void irq_handlers_init(void) {
+	nvicEnableVector(EXTI9_5_IRQn, 6);
+	nvicEnableVector(EXTI15_10_IRQn, 6);
+}
+
+static void exti_gpio_dispatch(void) {
 	if (EXTI_GetITStatus(HW_ENC_EXTI_LINE) != RESET) {
 		encoder_pin_isr();
-
-		// Clear the EXTI line pending bit
 		EXTI_ClearITPendingBit(HW_ENC_EXTI_LINE);
 	}
+	drdy_exti_dispatch();
+}
+
+CH_IRQ_HANDLER(EXTI9_5_IRQHandler) {
+	CH_IRQ_PROLOGUE();
+	exti_gpio_dispatch();
+	CH_IRQ_EPILOGUE();
+}
+
+CH_IRQ_HANDLER(EXTI15_10_IRQHandler) {
+	CH_IRQ_PROLOGUE();
+	exti_gpio_dispatch();
+	CH_IRQ_EPILOGUE();
 }
 
 CH_IRQ_HANDLER(HW_ENC_TIM_ISR_VEC) {
