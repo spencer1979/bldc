@@ -44,7 +44,11 @@
 /**
  * @brief   Number of bits in priority masks.
  */
+#if defined(HW_MCU_APM32F407_A2)
+#define CORTEX_PRIORITY_BITS    3
+#else
 #define CORTEX_PRIORITY_BITS    4
+#endif
 
 /**
  * @brief   Number of interrupt vectors.

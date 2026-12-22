@@ -337,7 +337,7 @@ static void timer_reinit(int f_zv) {
 	TIM_ITConfig(TIM2, TIM_IT_CC2, ENABLE);
 	utils_sys_unlock_cnt();
 
-	nvicEnableVector(TIM2_IRQn, 6);
+	nvicEnableVector(TIM2_IRQn, VESC_IRQ_PRIO_FOC_TIM2);
 }
 
 static void init_audio_state(volatile mc_audio_state *s) {

@@ -24,6 +24,13 @@
 
 #define HAS_BLACKMAGIC				0
 
+#ifndef HW_MCU_APM32F407
+#define HW_MCU_APM32F407
+#endif
+#ifndef HW_MCU_APM32F407_A2
+#define HW_MCU_APM32F407_A2
+#endif
+
 #define HW_USE_INTERNAL_RC
 
 #define IMU_ROT_90

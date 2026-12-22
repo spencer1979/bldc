@@ -29,6 +29,7 @@
 #include "utils_sys.h"
 #include "stm32f4xx_conf.h"
 #include "timeout.h"
+#include "flash_helper.h"
 #include "commands.h"
 #include "encoder/encoder.h"
 #include "comm_can.h"
@@ -88,11 +89,13 @@ __attribute__((section(".text2"))) void conf_general_init(void) {
 		VirtAddVarTab[ind++] = EEPROM_BASE_BACKUP + i;
 	}
 
+	flash_helper_periph_lock();
 	FLASH_Unlock();
 	FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
 			FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
 	EE_Init();
 	FLASH_Lock();
+	flash_helper_periph_unlock();
 
 	// Read backup data
 	bool is_ok = true;

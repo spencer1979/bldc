@@ -164,6 +164,16 @@ else
 endif
 
 $(1)_BUILD_MACROS = -DHW_SOURCE=\"$$($(1)_HW_SRC_FILE)\" -DHW_HEADER=\"$$($(1)_HW_HEADER)\" -DGIT_BRANCH_NAME=\"$(4)\" -DGIT_COMMIT_HASH=\"$(5)\" -DARM_GCC_VERSION=\"$(6)\"
+$(1)_UADEFS =
+ifneq (,$(filter $(1),spesc_76ab08b_lsm6dsv32x spesc_28047f97_lsm6dsv32x spesc_9966697f_bmi160 spesc_9966697f_lsm6dsv32x))
+  $(1)_BUILD_MACROS += -DHW_MCU_APM32F407 -DHW_MCU_APM32F407_A2
+  $(1)_UADEFS += -DHW_MCU_APM32F407 -DHW_MCU_APM32F407_A2
+else ifeq ($(1),custom)
+ifneq (,$(filter hw_spesc_76ab08b_lsm6dsv32x.h hw_spesc_28047f97_lsm6dsv32x.h hw_spesc_9966697f_bmi160.h hw_spesc_9966697f_lsm6dsv32x.h,$$(notdir $(8))))
+  $(1)_BUILD_MACROS += -DHW_MCU_APM32F407 -DHW_MCU_APM32F407_A2
+  $(1)_UADEFS += -DHW_MCU_APM32F407 -DHW_MCU_APM32F407_A2
+endif
+endif
 ifdef USER_GIT_COMMIT_HASH
   $(1)_BUILD_MACROS += -DUSER_GIT_COMMIT_HASH=\"$(USER_GIT_COMMIT_HASH)\"
 endif
@@ -180,7 +190,7 @@ fw_$(1)_vescfw:
 		TCHAIN_PREFIX="$(ARM_SDK_PREFIX)" \
 		BUILDDIR="$(2)" \
 		PROJECT="$(3)" \
-		build_args='$$($(1)_BUILD_MACROS)' USE_VERBOSE_COMPILE=no
+		build_args='$$($(1)_BUILD_MACROS)' uadefs='$$($(1)_UADEFS)' USE_VERBOSE_COMPILE=no
 
 $(1)_flash: fw_$(1)_flash
 fw_$(1)_flash: fw_$(1)_vescfw fw_$(1)_flash_only

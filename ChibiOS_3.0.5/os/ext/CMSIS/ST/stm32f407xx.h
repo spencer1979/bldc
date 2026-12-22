@@ -66,7 +66,11 @@
   */
 #define __CM4_REV                 0x0001  /*!< Core revision r0p1                            */
 #define __MPU_PRESENT             1       /*!< STM32F4XX provides an MPU                     */
+#if defined(HW_MCU_APM32F407_A2)
+#define __NVIC_PRIO_BITS          3       /*!< APM32F407 A2 uses 3 bits for priority levels */
+#else
 #define __NVIC_PRIO_BITS          4       /*!< STM32F4XX uses 4 Bits for the Priority Levels */
+#endif
 #define __Vendor_SysTickConfig    0       /*!< Set to 1 if different SysTick Config is used  */
 #define __FPU_PRESENT             1       /*!< FPU present                                   */
 

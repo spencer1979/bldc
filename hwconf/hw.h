@@ -688,6 +688,16 @@
 #endif
 #endif
 
+#ifdef HW_MCU_APM32F407_A2
+#define VESC_IRQ_PRIO_FOC_TIM2			3
+#define VESC_IRQ_PRIO_IRQ_HANDLERS_EXTI	3
+#define VESC_IRQ_PRIO_ADC				3
+#else
+#define VESC_IRQ_PRIO_FOC_TIM2			6
+#define VESC_IRQ_PRIO_IRQ_HANDLERS_EXTI	6
+#define VESC_IRQ_PRIO_ADC				6
+#endif
+
 #ifndef HW_TRIM_HSI
 #define HW_TRIM_HSI()
 #endif

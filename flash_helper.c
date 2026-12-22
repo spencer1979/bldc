@@ -85,6 +85,18 @@ typedef struct {
 // Make sure the app image has the CRC bits set to '1' to later write the flag and CRC.
 const crc_info_t __attribute__((section (".crcinfo"))) crc_info = {0xFFFFFFFF, 0xFFFFFFFF};
 
+void flash_helper_periph_lock(void) {
+#ifdef HW_MCU_APM32F407_A2
+	utils_sys_lock_cnt();
+#endif
+}
+
+void flash_helper_periph_unlock(void) {
+#ifdef HW_MCU_APM32F407_A2
+	utils_sys_unlock_cnt();
+#endif
+}
+
 // Private functions
 static uint16_t erase_sector(uint32_t sector);
 static uint16_t write_data(uint32_t base, uint8_t *data, uint32_t len);
@@ -134,10 +146,6 @@ uint16_t flash_helper_erase_new_app(uint32_t new_app_size) {
 	lispif_stop();
 #endif
 
-	FLASH_Unlock();
-	FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
-			FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
-
 	new_app_size += flash_addr[NEW_APP_BASE];
 
 	mc_interface_ignore_input_both(5000);
@@ -149,6 +157,10 @@ uint16_t flash_helper_erase_new_app(uint32_t new_app_size) {
 
 	utils_sys_lock_cnt();
 	timeout_configure_IWDT_slowest();
+
+	FLASH_Unlock();
+	FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
+			FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
 
 	for (int i = 0;i < NEW_APP_SECTORS;i++) {
 		if (new_app_size > flash_addr[NEW_APP_BASE + i]) {
@@ -335,6 +347,7 @@ uint32_t flash_helper_verify_flash_memory(void) {
 		// A CRC over the full image should return zero.
 		return (crc == 0) ? FAULT_CODE_NONE : FAULT_CODE_FLASH_CORRUPTION;
 	} else {
+		flash_helper_periph_lock();
 		FLASH_Unlock();
 		FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
 				FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
@@ -343,6 +356,7 @@ uint32_t flash_helper_verify_flash_memory(void) {
 		uint16_t res = FLASH_ProgramWord((uint32_t)APP_CRC_WAS_CALCULATED_FLAG_ADDRESS, APP_CRC_WAS_CALCULATED_FLAG);
 		if (res != FLASH_COMPLETE) {
 			FLASH_Lock();
+			flash_helper_periph_unlock();
 			return FAULT_CODE_FLASH_CORRUPTION;
 		}
 
@@ -364,9 +378,11 @@ uint32_t flash_helper_verify_flash_memory(void) {
 		res = FLASH_ProgramWord((uint32_t)APP_CRC_ADDRESS, crc);
 		if (res != FLASH_COMPLETE) {
 			FLASH_Lock();
+			flash_helper_periph_unlock();
 			return FAULT_CODE_FLASH_CORRUPTION;
 		}
 		FLASH_Lock();
+		flash_helper_periph_unlock();
 
 		// reboot
 		NVIC_SystemReset();
@@ -412,10 +428,6 @@ uint32_t flash_helper_app_crc(void) {
 }
 
 static uint16_t erase_sector(uint32_t sector) {
-	FLASH_Unlock();
-	FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
-			FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
-
 	mc_interface_ignore_input_both(5000);
 	mc_interface_release_motor_override_both();
 
@@ -425,6 +437,10 @@ static uint16_t erase_sector(uint32_t sector) {
 
 	utils_sys_lock_cnt();
 	timeout_configure_IWDT_slowest();
+
+	FLASH_Unlock();
+	FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
+			FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
 
 	uint16_t res = FLASH_EraseSector(sector, ERASE_VOLTAGE_RANGE);
 
@@ -436,10 +452,6 @@ static uint16_t erase_sector(uint32_t sector) {
 }
 
 static uint16_t write_data(uint32_t base, uint8_t *data, uint32_t len) {
-	FLASH_Unlock();
-	FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
-			FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
-
 	mc_interface_ignore_input_both(5000);
 	mc_interface_release_motor_override_both();
 
@@ -449,6 +461,10 @@ static uint16_t write_data(uint32_t base, uint8_t *data, uint32_t len) {
 
 	utils_sys_lock_cnt();
 	timeout_configure_IWDT_slowest();
+
+	FLASH_Unlock();
+	FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
+			FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
 
 	for (uint32_t i = 0;i < len;i++) {
 		uint16_t res = FLASH_ProgramByte(base + i, data[i]);

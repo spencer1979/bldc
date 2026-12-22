@@ -49,4 +49,11 @@ bool flash_helper_read_nvm(uint8_t *v, unsigned int len, unsigned int address);
 bool flash_helper_write_nvm(uint8_t *v, unsigned int len, unsigned int address);
 bool flash_helper_wipe_nvm(void);
 
+/**
+ * On APM32F407 A2, mask interrupts during StdPeriph flash ops (errata: flash
+ * erase/program with I/D-cache on must not be interrupted).
+ */
+void flash_helper_periph_lock(void);
+void flash_helper_periph_unlock(void);
+
 #endif /* FLASH_HELPER_H_ */

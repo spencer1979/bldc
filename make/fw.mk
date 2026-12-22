@@ -269,6 +269,9 @@ UDEFS =
 
 # Define ASM defines here
 UADEFS =
+ifneq ($(uadefs),)
+UADEFS += $(uadefs)
+endif
 
 # List all user directories here
 UINCDIR =

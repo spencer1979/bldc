@@ -888,11 +888,13 @@ static bool image_write(uint32_t w, int32_t ix, bool const_heap) {
 		return false;
 	}
 
+	flash_helper_periph_lock();
 	FLASH_Unlock();
 	FLASH_ClearFlag(FLASH_FLAG_OPERR | FLASH_FLAG_WRPERR | FLASH_FLAG_PGAERR |
 			FLASH_FLAG_PGPERR | FLASH_FLAG_PGSERR);
 	FLASH_ProgramWord((uint32_t)(image_ptr + ix), w);
 	FLASH_Lock();
+	flash_helper_periph_unlock();
 
 	if (image_ptr[ix] != w) {
 		return false;

@@ -37,8 +37,8 @@ CH_IRQ_HANDLER(ADC1_2_3_IRQHandler) {
 }
 
 void irq_handlers_init(void) {
-	nvicEnableVector(EXTI9_5_IRQn, 6);
-	nvicEnableVector(EXTI15_10_IRQn, 6);
+	nvicEnableVector(EXTI9_5_IRQn, VESC_IRQ_PRIO_IRQ_HANDLERS_EXTI);
+	nvicEnableVector(EXTI15_10_IRQn, VESC_IRQ_PRIO_IRQ_HANDLERS_EXTI);
 }
 
 static void exti_gpio_dispatch(void) {

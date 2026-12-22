@@ -367,7 +367,7 @@ void mcpwm_init(volatile mc_configuration *configuration) {
 	hw_setup_adc_channels();
 
 	ADC_ITConfig(ADC1, ADC_IT_JEOC, ENABLE);
-	nvicEnableVector(ADC_IRQn, 6);
+	nvicEnableVector(ADC_IRQn, VESC_IRQ_PRIO_ADC);
 
 	ADC_Cmd(ADC1, ENABLE);
 	ADC_Cmd(ADC2, ENABLE);
